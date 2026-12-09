@@ -13,22 +13,22 @@ final class BinaryTest extends TestCase {
 
         $this->assertSame(
             [
-                1 => 9,
-                2 => 143,
-                3 => 107,
-                4 => 205,
-                5 => 70,
-                6 => 33,
-                7 => 211,
-                8 => 115,
-                9 => 202,
-                10 => 222,
-                11 => 78,
-                12 => 131,
-                13 => 38,
-                14 => 39,
-                15 => 180,
-                16 => 246,
+                0 => 9,
+                1 => 143,
+                2 => 107,
+                3 => 205,
+                4 => 70,
+                5 => 33,
+                6 => 211,
+                7 => 115,
+                8 => 202,
+                9 => 222,
+                10 => 78,
+                11 => 131,
+                12 => 38,
+                13 => 39,
+                14 => 180,
+                15 => 246,
             ],
             $binary->getBytes('test'),
         );
@@ -137,9 +137,7 @@ final class BinaryTest extends TestCase {
                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             ],
             $binary->getPixels(
-                $binary->getBinStr(
-                    $binary->getBytes('test'),
-                ),
+                $binary->getBytes('test'),
             ),
         );
     }
@@ -159,9 +157,7 @@ final class BinaryTest extends TestCase {
                 [0, 0, 0, 0, 0, 0, 0, 0],
             ],
             $binary->getPixels(
-                $binary->getBinStr(
-                    $binary->getBytes('r'),
-                ),
+                $binary->getBytes('r'),
             ),
         );
     }
@@ -183,9 +179,7 @@ final class BinaryTest extends TestCase {
                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             ],
             $binary->getPixels(
-                $binary->getBinStr(
-                    $binary->getBytes('r'),
-                ),
+                $binary->getBytes('r'),
             ),
         );
     }
@@ -209,9 +203,7 @@ final class BinaryTest extends TestCase {
                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             ],
             $binary->getPixels(
-                $binary->getBinStr(
-                    $binary->getBytes('r'),
-                ),
+                $binary->getBytes('r'),
             ),
         );
     }
@@ -237,9 +229,7 @@ final class BinaryTest extends TestCase {
                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             ],
             $binary->getPixels(
-                $binary->getBinStr(
-                    $binary->getBytes('r'),
-                ),
+                $binary->getBytes('r'),
             ),
         );
     }
@@ -267,9 +257,7 @@ final class BinaryTest extends TestCase {
                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             ],
             $binary->getPixels(
-                $binary->getBinStr(
-                    $binary->getBytes('r'),
-                ),
+                $binary->getBytes('r'),
             ),
         );
     }

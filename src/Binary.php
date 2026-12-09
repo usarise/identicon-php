@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Usarise\Identicon;
 
-use Usarise\Identicon\Exception\RuntimeException;
-
 /**
  * @internal
  */
@@ -15,52 +13,52 @@ final class Binary {
     ) {}
 
     /**
-     * @return non-empty-array<int<1, 16>, int<0, 255>>
+     * @return list<int>
      */
     public function getBytes(string $str): array {
-        $bytes = (array) unpack('C*', hash('md5', $str, true));
+        $bytes = [];
 
-        if (\count($bytes) !== 16) {
-            throw new RuntimeException('unpack failure');
+        $hash = hash(
+            algo: 'md5',
+            data: $str,
+            binary: true,
+        );
+
+        for ($i = 0; $i < 16; $i++) {
+            $bytes[] = \ord($hash[$i]);
         }
 
         return $bytes;
     }
 
     /**
-     * @param non-empty-array<int<1, 16>, int<0, 255>> $bytes
+     * @param list<int> $bytes
      */
     public function getBinStr(array $bytes): string {
         $resolution = $this->resolution->value;
 
-        $byteToBin = static fn(int $byte): string => str_pad(
-            string: decbin(
-                $byte,
-            ),
-            length: 8,
-            pad_string: '0',
-            pad_type: STR_PAD_LEFT,
-        );
+        $bin = '';
+        foreach ($bytes as $byte) {
+            $bin .= \sprintf('%08b', $byte);
+        }
 
         return substr(
-            string: implode(
-                separator: '',
-                array: array_map(
-                    callback: $byteToBin,
-                    array: $bytes,
-                ),
-            ),
+            string: $bin,
             offset: 0,
-            length: $resolution * ($resolution / 2),
+            length: ($resolution * $resolution) >> 1,
         );
     }
 
     /**
-     * @return array<int, non-empty-array<int, int>>
+     * @param list<int> $bytes
+     * @return list<list<0|1>>
      */
-    public function getPixels(string $binStr): array {
-        $binaryList = str_split($binStr);
+    public function getPixels(array $bytes): array {
         $resolution = $this->resolution->value;
+
+        $binaryList = str_split(
+            $this->getBinStr($bytes),
+        );
 
         $matrix = [];
         $level = 0;
@@ -76,7 +74,7 @@ final class Binary {
                 // Level end is padding
                 $levelEnd => 0,
                 // Converting string to binary number
-                default => (int) $value,
+                default => $value === '1' ? 1 : 0,
             };
 
             if ($levelEnd) {

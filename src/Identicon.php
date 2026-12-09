@@ -52,13 +52,8 @@ final class Identicon {
             $this->resolution,
         );
 
-        $bytes = $binary->getBytes(
-            $string,
-        );
-
-        $pixels = $binary->getPixels(
-            $binary->getBinStr($bytes),
-        );
+        $bytes = $binary->getBytes($string);
+        $pixels = $binary->getPixels($bytes);
 
         $padding = 0;
         $size = $this->size;

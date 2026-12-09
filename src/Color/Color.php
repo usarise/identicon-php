@@ -25,7 +25,7 @@ final class Color implements \Stringable {
     ) {}
 
     /**
-     * @param non-empty-array<int, int<0, 255>> $bytes
+     * @param list<int> $bytes
      */
     public static function generate(array $bytes): self {
         if (\count($bytes) < 4) {
