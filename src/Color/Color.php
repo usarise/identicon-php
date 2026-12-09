@@ -7,9 +7,9 @@ namespace Usarise\Identicon\Color;
 use Usarise\Identicon\Exception\InvalidArgumentException;
 
 /**
- * @api
+ * @internal
  */
-final class Color {
+final class Color implements \Stringable {
     /**
      * @var string
      */
@@ -20,30 +20,14 @@ final class Color {
      */
     public const FORMAT = '#%02x%02x%02x';
 
-    public readonly ?string $background;
-
-    public readonly ?string $foreground;
-
     public function __construct(
-        ?string $background = null,
-        ?string $foreground = null,
-    ) {
-        $this->background = $this->formatNormalize($background);
-        $this->foreground = $this->formatNormalize($foreground);
-
-        if ($this->background !== null && !$this->formatValidation($this->background)) {
-            throw new InvalidArgumentException('Invalid background format');
-        }
-
-        if ($this->foreground !== null && !$this->formatValidation($this->foreground)) {
-            throw new InvalidArgumentException('Invalid foreground format');
-        }
-    }
+        private readonly string $color,
+    ) {}
 
     /**
      * @param non-empty-array<int, int<0, 255>> $bytes
      */
-    public function generate(array $bytes): string {
+    public static function generate(array $bytes): self {
         if (\count($bytes) < 4) {
             throw new InvalidArgumentException('Bytes array length must be a minimum of 4 elements');
         }
@@ -68,44 +52,78 @@ final class Color {
             75.0 - $lum,
         );
 
-        return \sprintf(
-            self::FORMAT,
-            ...$hsl->rgb(),
+        return new self(
+            \sprintf(
+                self::FORMAT,
+                ...$hsl->rgb(),
+            ),
         );
     }
 
-    public function formatValidation(string $cssHexColor): bool {
-        if (\strlen($cssHexColor) !== 7) {
-            return false;
-        }
-
-        $hexDigits = ltrim(
-            string: $cssHexColor,
-            characters: '#',
-        );
-
-        return ctype_xdigit($hexDigits) && \strlen($hexDigits) === 6;
-    }
-
-    private function formatNormalize(?string $cssHexColor): ?string {
-        if ($cssHexColor === null || \strlen($cssHexColor) !== 4) {
+    public static function normalize(string $cssHexColor): string {
+        if (\strlen($cssHexColor) !== 4 || $cssHexColor[0] !== '#') {
             return $cssHexColor;
         }
 
-        $chars = str_split(
+        return \sprintf(
+            '#%s%s%s%s%s%s',
+            $cssHexColor[1],
+            $cssHexColor[1],
+            $cssHexColor[2],
+            $cssHexColor[2],
+            $cssHexColor[3],
+            $cssHexColor[3],
+        );
+    }
+
+    public static function isValid(string $cssHexColor): bool {
+        if (\strlen($cssHexColor) !== 7 || $cssHexColor[0] !== '#') {
+            return false;
+        }
+
+        return ctype_xdigit(
+            substr($cssHexColor, 1),
+        );
+    }
+
+    /**
+     * @return ($cssHexColor is null ? null : self)
+     */
+    public static function parse(?string $cssHexColor): ?self {
+        if ($cssHexColor === null) {
+            return null;
+        }
+
+        $normalized = self::normalize(
             $cssHexColor,
         );
 
-        foreach ($chars as $key => $char) {
-            if ($key === 0) {
-                $cssHexColor = $char;
-
-                continue;
-            }
-
-            $cssHexColor .= $char . $char;
+        if (!self::isValid($normalized)) {
+            throw new InvalidArgumentException(
+                \sprintf(
+                    'Invalid hex color format "%s". Expected #RGB or #RRGGBB.',
+                    $cssHexColor,
+                ),
+            );
         }
 
-        return $cssHexColor;
+        return new self($normalized);
+    }
+
+    /**
+     * @return array<int<0, 2>, int<0, 255>>
+     */
+    public function toRgb(): array {
+        $int = (int) hexdec(substr($this->color, 1));
+
+        return [
+            ($int >> 16) & 0xFF,
+            ($int >> 8) & 0xFF,
+            $int & 0xFF,
+        ];
+    }
+
+    public function __toString(): string {
+        return $this->color;
     }
 }

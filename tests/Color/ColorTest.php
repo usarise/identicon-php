@@ -25,122 +25,187 @@ final class ColorTest extends TestCase {
     }
 
     public function testConstruct(): void {
-        $color = new Color();
-
-        $this->assertNull(
-            $color->background,
-        );
-        $this->assertNull(
-            $color->foreground,
-        );
-
-        $color = new Color(
-            '#f2f1f2',
-            '#55c878',
-        );
+        $background = new Color('#f2f1f2');
+        $foreground = new Color('#55c878');
 
         $this->assertSame(
             '#f2f1f2',
-            $color->background,
+            (string) $background,
         );
         $this->assertSame(
             '#55c878',
-            $color->foreground,
+            (string) $foreground,
+        );
+
+        $this->assertSame(
+            [242, 241, 242],
+            $background->toRgb(),
+        );
+        $this->assertSame(
+            [85, 200, 120],
+            $foreground->toRgb(),
         );
     }
 
-    public function testFormatNormalize(): void {
-        $color = new Color(
-            '#fff',
-            '#def',
+    public function testParse(): void {
+        /** @var string|null $cssHexColor */
+        $cssHexColor = null;
+
+        $this->assertNull(
+            Color::parse($cssHexColor),
         );
+
+        $background = Color::parse('#f2f1f2');
+        $foreground = Color::parse('#55c878');
+
+        $this->assertSame(
+            '#f2f1f2',
+            (string) $background,
+        );
+        $this->assertSame(
+            '#55c878',
+            (string) $foreground,
+        );
+
+        $this->assertSame(
+            [242, 241, 242],
+            $background->toRgb(),
+        );
+        $this->assertSame(
+            [85, 200, 120],
+            $foreground->toRgb(),
+        );
+    }
+
+    public function testParseNormalize(): void {
+        $background = Color::parse('#fff');
+        $foreground = Color::parse('#def');
 
         $this->assertSame(
             '#ffffff',
-            $color->background,
+            (string) $background,
         );
         $this->assertSame(
             '#ddeeff',
-            $color->foreground,
+            (string) $foreground,
+        );
+        $this->assertSame(
+            [255, 255, 255],
+            $background->toRgb(),
+        );
+        $this->assertSame(
+            [221, 238, 255],
+            $foreground->toRgb(),
         );
     }
 
-    public function testBackgroundException(): void {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid background format');
-
-        new Color(
-            background: 'invalid',
+    public function testNormalize(): void {
+        $this->assertSame(
+            '#ffffff',
+            Color::normalize('#fff'),
+        );
+        $this->assertSame(
+            '#ddeeff',
+            Color::normalize('#def'),
+        );
+        $this->assertSame(
+            '###ffff',
+            Color::normalize('##ff'),
         );
     }
 
-    public function testForegroundException(): void {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid foreground format');
-
-        new Color(
-            foreground: 'invalid',
+    public function testNormalizeUnchanged(): void {
+        $this->assertSame(
+            '#f',
+            Color::normalize('#f'),
         );
+        $this->assertSame(
+            '#ffffff',
+            Color::normalize('#ffffff'),
+        );
+        $this->assertSame(
+            '#ffffffff',
+            Color::normalize('#ffffffff'),
+        );
+        $this->assertSame(
+            '#',
+            Color::normalize('#'),
+        );
+        $this->assertSame(
+            'f',
+            Color::normalize('f'),
+        );
+        $this->assertSame(
+            '',
+            Color::normalize(''),
+        );
+    }
+
+    public function testIsValid(): void {
+        $this->assertTrue(
+            Color::isValid('#F0F0F0'),
+        );
+
+        $this->assertTrue(
+            Color::isValid('#f2f1f2'),
+        );
+    }
+
+    public function testIsValidFalse(): void {
+        $this->assertFalse(
+            Color::isValid('#000'),
+        );
+
+        $this->assertFalse(
+            Color::isValid('#0000000'),
+        );
+
+        $this->assertFalse(
+            Color::isValid('##FFFFF'),
+        );
+
+        $this->assertFalse(
+            Color::isValid('FFFFFFF'),
+        );
+
+        $this->assertFalse(
+            Color::isValid('invalid'),
+        );
+
+        $this->assertFalse(
+            Color::isValid('#TEST00'),
+        );
+    }
+
+    public function testParseException(): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid hex color format "invalid". Expected #RGB or #RRGGBB.');
+
+        Color::parse('invalid');
     }
 
     public function testGenerateException(): void {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Bytes array length must be a minimum of 4 elements');
 
-        (new Color())->generate([0]);
+        Color::generate([0]);
     }
 
     public function testGenerate(): void {
-        $color = new Color();
+        $color = Color::generate(
+            (new Binary(
+                Resolution::Medium,
+            ))
+            ->getBytes('test'),
+        );
 
         $this->assertSame(
             '#55c878',
-            $color->generate(
-                (new Binary(
-                    Resolution::Medium,
-                ))
-                ->getBytes('test'),
-            ),
+            (string) $color,
         );
-    }
-
-    public function testFormatValidation(): void {
-        $color = new Color();
-
-        $this->assertTrue(
-            $color->formatValidation('#F0F0F0'),
-        );
-
-        $this->assertTrue(
-            $color->formatValidation('#f2f1f2'),
-        );
-    }
-
-    public function testFormatValidationFalse(): void {
-        $color = new Color();
-
-        $this->assertFalse(
-            $color->formatValidation('#000'),
-        );
-
-        $this->assertFalse(
-            $color->formatValidation('#0000000'),
-        );
-
-        $this->assertFalse(
-            $color->formatValidation('##FFFFF'),
-        );
-
-        $this->assertFalse(
-            $color->formatValidation('FFFFFFF'),
-        );
-
-        $this->assertFalse(
-            $color->formatValidation('invalid'),
-        );
-
-        $this->assertFalse(
-            $color->formatValidation('#TEST00'),
+        $this->assertSame(
+            [85, 200, 120],
+            $color->toRgb(),
         );
     }
 }

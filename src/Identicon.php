@@ -45,10 +45,8 @@ final class Identicon {
 
     #[\NoDiscard]
     public function generate(string $string, ?string $background = null, ?string $foreground = null): Response {
-        $color = new Color(
-            $background,
-            $foreground,
-        );
+        $background = Color::parse($background);
+        $foreground = Color::parse($foreground);
 
         $binary = new Binary(
             $this->resolution,
@@ -79,8 +77,8 @@ final class Identicon {
         $draw = $this->canvas->draw(
             $size,
             $pixelSize,
-            $color->background ?? Color::DEFAULT_BACKGROUND,
-            $color->foreground ?? $color->generate($bytes),
+            $background ?? new Color(Color::DEFAULT_BACKGROUND),
+            $foreground ?? Color::generate($bytes),
         );
 
         foreach (range(0, $multipleSize, $pixelSize) as $x) {

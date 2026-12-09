@@ -176,7 +176,7 @@ final class IdenticonTest extends IdenticonTestCase {
 
     public function testBackgroundException(): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid background format');
+        $this->expectExceptionMessage('Invalid hex color format "invalid". Expected #RGB or #RRGGBB.');
 
         $identicon = new Identicon(
             new CustomCanvas(),
@@ -191,7 +191,7 @@ final class IdenticonTest extends IdenticonTestCase {
 
     public function testForegroundException(): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid foreground format');
+        $this->expectExceptionMessage('Invalid hex color format "invalid". Expected #RGB or #RRGGBB.');
 
         $identicon = new Identicon(
             new CustomCanvas(),

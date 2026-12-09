@@ -26,8 +26,8 @@ final class Canvas implements CanvasInterface {
     public function draw(
         int $size,
         int $pixelSize,
-        string $background,
-        string $foreground,
+        Color $background,
+        Color $foreground,
     ): Draw {
         $image = imagecreate(
             width: $size,
@@ -39,7 +39,7 @@ final class Canvas implements CanvasInterface {
                 $image,
                 $background,
             ),
-            foreground: $this->color(
+            foreground: $this->colorallocate(
                 $image,
                 $foreground,
             ),
@@ -47,12 +47,12 @@ final class Canvas implements CanvasInterface {
         );
     }
 
-    private function image(\GdImage $image, string $background): \GdImage {
+    private function image(\GdImage $image, Color $background): \GdImage {
         imagefill(
             image: $image,
             x: 0,
             y: 0,
-            color: $this->color(
+            color: $this->colorallocate(
                 $image,
                 $background,
             ),
@@ -61,21 +61,18 @@ final class Canvas implements CanvasInterface {
         return $image;
     }
 
-    private function color(\GdImage $image, string $cssHexColor): int {
-        $color = imagecolorallocate(
+    private function colorallocate(\GdImage $image, Color $color): int {
+        $colorallocate = imagecolorallocate(
             $image,
-            ...sscanf(
-                $cssHexColor,
-                Color::FORMAT,
-            ),
+            ...$color->toRgb(),
         );
 
-        if ($color === false) {
+        if ($colorallocate === false) {
             throw new RuntimeException(
                 'Color allocation failed',
             );
         }
 
-        return $color;
+        return $colorallocate;
     }
 }

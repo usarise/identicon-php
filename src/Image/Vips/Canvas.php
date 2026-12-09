@@ -28,32 +28,26 @@ final class Canvas implements CanvasInterface {
     public function draw(
         int $size,
         int $pixelSize,
-        string $background,
-        string $foreground,
+        Color $background,
+        Color $foreground,
     ): Draw {
         return new Draw(
             $this->image(
                 $size,
                 $background,
             ),
-            sscanf(
-                $foreground,
-                Color::FORMAT,
-            ),
+            $foreground->toRgb(),
             $pixelSize,
         );
     }
 
-    private function image(int $size, string $background): Image {
+    private function image(int $size, Color $background): Image {
         return Image::black(
             $size,
             $size,
         )
         ->add(
-            sscanf(
-                $background,
-                Color::FORMAT,
-            ),
+            $background->toRgb(),
         )
         ->cast(
             BandFormat::UCHAR,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Usarise\Identicon\Image\Imagick;
 
+use Usarise\Identicon\Color\Color;
 use Usarise\Identicon\Exception\RuntimeException;
 use Usarise\Identicon\Image\CanvasInterface;
 
@@ -22,16 +23,16 @@ final class Canvas implements CanvasInterface {
     public function draw(
         int $size,
         int $pixelSize,
-        string $background,
-        string $foreground,
+        Color $background,
+        Color $foreground,
     ): Draw {
         return new Draw(
             image: $this->image(
                 $size,
-                $background,
+                (string) $background,
             ),
             pixels: $this->pixels(
-                $foreground,
+                (string) $foreground,
             ),
             bottomRight: $pixelSize - 1,
         );
