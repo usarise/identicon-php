@@ -48,11 +48,11 @@ final class ColorTest extends TestCase {
     }
 
     public function testParse(): void {
-        /** @var string|null $cssHexColor */
-        $cssHexColor = null;
+        /** @var string|null $hexColor */
+        $hexColor = null;
 
         $this->assertNull(
-            Color::parse($cssHexColor),
+            Color::parse($hexColor),
         );
 
         $background = Color::parse('#f2f1f2');

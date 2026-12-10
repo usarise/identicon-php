@@ -60,49 +60,49 @@ final class Color implements \Stringable {
         );
     }
 
-    public static function normalize(string $cssHexColor): string {
-        if (\strlen($cssHexColor) !== 4 || $cssHexColor[0] !== '#') {
-            return $cssHexColor;
+    public static function normalize(string $hexColor): string {
+        if (\strlen($hexColor) !== 4 || $hexColor[0] !== '#') {
+            return $hexColor;
         }
 
         return \sprintf(
             '#%s%s%s%s%s%s',
-            $cssHexColor[1],
-            $cssHexColor[1],
-            $cssHexColor[2],
-            $cssHexColor[2],
-            $cssHexColor[3],
-            $cssHexColor[3],
+            $hexColor[1],
+            $hexColor[1],
+            $hexColor[2],
+            $hexColor[2],
+            $hexColor[3],
+            $hexColor[3],
         );
     }
 
-    public static function isValid(string $cssHexColor): bool {
-        if (\strlen($cssHexColor) !== 7 || $cssHexColor[0] !== '#') {
+    public static function isValid(string $hexColor): bool {
+        if (\strlen($hexColor) !== 7 || $hexColor[0] !== '#') {
             return false;
         }
 
         return ctype_xdigit(
-            substr($cssHexColor, 1),
+            substr($hexColor, 1),
         );
     }
 
     /**
-     * @return ($cssHexColor is null ? null : self)
+     * @return ($hexColor is null ? null : self)
      */
-    public static function parse(?string $cssHexColor): ?self {
-        if ($cssHexColor === null) {
+    public static function parse(?string $hexColor): ?self {
+        if ($hexColor === null) {
             return null;
         }
 
         $normalized = self::normalize(
-            $cssHexColor,
+            $hexColor,
         );
 
         if (!self::isValid($normalized)) {
             throw new InvalidArgumentException(
                 \sprintf(
                     'Invalid hex color format "%s". Expected #RGB or #RRGGBB.',
-                    $cssHexColor,
+                    $hexColor,
                 ),
             );
         }
