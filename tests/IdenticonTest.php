@@ -38,7 +38,7 @@ final class IdenticonTest extends IdenticonTestCase {
         );
 
         $this->assertFalse(
-            $identicon->sizeNonStrict,
+            $identicon->sizeDividedResolution,
         );
     }
 
@@ -59,14 +59,14 @@ final class IdenticonTest extends IdenticonTestCase {
         new Identicon(
             canvas: new CustomCanvas(),
             size: 126,
-            sizeNonStrict: false,
+            sizeDividedResolution: false,
         );
     }
 
     public function testBadSizeNegative(): void {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
-            'Size cannot be negative or zero',
+            'Size cannot be less than resolution (12). The closest acceptable size is 12',
         );
 
         new Identicon(
@@ -78,12 +78,37 @@ final class IdenticonTest extends IdenticonTestCase {
     public function testBadSizeZero(): void {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
-            'Size cannot be negative or zero',
+            'Size cannot be less than resolution (12). The closest acceptable size is 12',
         );
 
         new Identicon(
             canvas: new CustomCanvas(),
             size: 0,
+        );
+    }
+
+    public function testBadSizeLessResolution(): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Size cannot be less than resolution (12). The closest acceptable size is 12',
+        );
+
+        new Identicon(
+            canvas: new CustomCanvas(),
+            size: 10,
+        );
+    }
+
+    public function testBadSizeDividedResolution(): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Size 101 cannot be symmetrically divided for resolution 12. The closest acceptable size is 102',
+        );
+
+        new Identicon(
+            canvas: new CustomCanvas(),
+            size: 101,
+            sizeDividedResolution: true,
         );
     }
 
@@ -109,11 +134,11 @@ final class IdenticonTest extends IdenticonTestCase {
         );
     }
 
-    public function testSizeNonStrict(): void {
+    public function testSizeDividedResolution(): void {
         $identicon = new Identicon(
             canvas: new CustomCanvas(),
             size: 126,
-            sizeNonStrict: true,
+            sizeDividedResolution: true,
         );
 
         $this->assertSame(
@@ -122,7 +147,7 @@ final class IdenticonTest extends IdenticonTestCase {
         );
 
         $this->assertTrue(
-            $identicon->sizeNonStrict,
+            $identicon->sizeDividedResolution,
         );
     }
 
@@ -146,7 +171,7 @@ final class IdenticonTest extends IdenticonTestCase {
             canvas: new CustomCanvas(),
             size: self::IMAGE_SIZE,
             resolution: $resolution,
-            sizeNonStrict: false,
+            sizeDividedResolution: false,
         );
     }
 
@@ -165,7 +190,7 @@ final class IdenticonTest extends IdenticonTestCase {
             canvas: new CustomCanvas(),
             size: 128,
             resolution: Resolution::Huge,
-            sizeNonStrict: false,
+            sizeDividedResolution: false,
         );
 
         $this->assertSame(

@@ -96,15 +96,15 @@ final class VipsCanvasTest extends TestCase {
         );
     }
 
-    public function testImageSizeNonStrict(): void {
+    public function testImageSizeDividedResolution(): void {
         $identicon = new Identicon(
             canvas: new VipsCanvas($this->libvipsPath),
             size: 126,
-            sizeNonStrict: true,
+            sizeDividedResolution: true,
         );
 
         $this->assertStringEqualsFile(
-            __DIR__ . '/fixtures/sizeNonStrict/test.vips.png',
+            __DIR__ . '/fixtures/sizeDividedResolution/test.vips.png',
             (string) $identicon->generate('test'),
         );
     }

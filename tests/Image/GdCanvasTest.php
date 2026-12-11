@@ -87,15 +87,15 @@ final class GdCanvasTest extends TestCase {
         );
     }
 
-    public function testImageSizeNonStrict(): void {
+    public function testImageSizeDividedResolution(): void {
         $identicon = new Identicon(
             canvas: new GdCanvas(),
             size: 126,
-            sizeNonStrict: true,
+            sizeDividedResolution: true,
         );
 
         $this->assertStringEqualsFile(
-            __DIR__ . '/fixtures/sizeNonStrict/test.gd.png',
+            __DIR__ . '/fixtures/sizeDividedResolution/test.gd.png',
             (string) $identicon->generate('test'),
         );
     }
