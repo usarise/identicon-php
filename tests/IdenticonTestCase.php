@@ -7,20 +7,11 @@ namespace Usarise\IdenticonTests;
 use PHPUnit\Framework\TestCase;
 
 abstract class IdenticonTestCase extends TestCase {
-    /**
-     * @var string
-     */
-    protected const TEMP_DIR = __DIR__ . '/tmp';
+    protected const string TEMP_DIR = __DIR__ . '/tmp';
 
-    /**
-     * @var string
-     */
-    protected const TEMP_GENERATE = self::TEMP_DIR . '/generate.tmp';
+    protected const string TEMP_GENERATE = self::TEMP_DIR . '/generate.tmp';
 
-    /**
-     * @var string
-     */
-    protected const TEMP_RESPONSE = self::TEMP_DIR . '/response.tmp';
+    protected const string TEMP_RESPONSE = self::TEMP_DIR . '/response.tmp';
 
     #[\Override]
     protected function setUp(): void {

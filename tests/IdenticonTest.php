@@ -9,10 +9,7 @@ use Usarise\Identicon\Exception\InvalidArgumentException;
 use Usarise\IdenticonTests\Image\Custom\Canvas as CustomCanvas;
 
 final class IdenticonTest extends IdenticonTestCase {
-    /**
-     * @var int
-     */
-    private const IMAGE_SIZE = 420;
+    private const int IMAGE_SIZE = 420;
 
     public function testCustomCanvas(): void {
         $identicon = new Identicon(

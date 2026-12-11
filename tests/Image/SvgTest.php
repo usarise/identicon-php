@@ -8,20 +8,11 @@ use PHPUnit\Framework\TestCase;
 use Usarise\Identicon\Image\Svg\Svg;
 
 final class SvgTest extends TestCase {
-    /**
-     * @var string
-     */
-    public const BACKGROUND = '#F0F0F0';
+    public const string BACKGROUND = '#F0F0F0';
 
-    /**
-     * @var string
-     */
-    public const FOREGROUND = '#55c878';
+    public const string FOREGROUND = '#55c878';
 
-    /**
-     * @var int
-     */
-    private const SIZE = 420;
+    private const int SIZE = 420;
 
     public function testConstruct(): void {
         $svg = new Svg(

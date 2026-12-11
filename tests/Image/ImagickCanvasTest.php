@@ -9,10 +9,7 @@ use Usarise\Identicon\{Identicon, Resolution};
 use Usarise\Identicon\Image\Imagick\Canvas as ImagickCanvas;
 
 final class ImagickCanvasTest extends TestCase {
-    /**
-     * @var int
-     */
-    private const IMAGE_SIZE = 120;
+    private const int IMAGE_SIZE = 120;
 
     #[\Override]
     protected function setUp(): void {

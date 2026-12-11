@@ -9,10 +9,7 @@ use Usarise\Identicon\{Identicon, Resolution};
 use Usarise\Identicon\Image\Svg\{Canvas as SvgCanvas, Svg};
 
 final class SvgCanvasTest extends TestCase {
-    /**
-     * @var int
-     */
-    private const IMAGE_SIZE = 120;
+    private const int IMAGE_SIZE = 120;
 
     public function testImageDriverLoad(): void {
         $identicon = new Identicon(
