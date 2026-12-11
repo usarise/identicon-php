@@ -11,12 +11,12 @@ use Usarise\Identicon\Image\CanvasInterface;
 /**
  * @api
  */
-final class Identicon {
+final readonly class Identicon {
     public function __construct(
-        public readonly CanvasInterface $canvas,
-        public readonly int $size,
-        public readonly Resolution $resolution = Resolution::Medium,
-        public readonly bool $sizeDividedResolution = false,
+        public CanvasInterface $canvas,
+        public int $size,
+        public Resolution $resolution = Resolution::Medium,
+        public bool $sizeDividedResolution = false,
     ) {
         $this->validateSize(
             $size,

@@ -9,19 +9,13 @@ use Usarise\Identicon\Exception\InvalidArgumentException;
 /**
  * @internal
  */
-final class Color implements \Stringable {
-    /**
-     * @var string
-     */
-    public const DEFAULT_BACKGROUND = '#F0F0F0';
+final readonly class Color implements \Stringable {
+    public const string DEFAULT_BACKGROUND = '#F0F0F0';
 
-    /**
-     * @var string
-     */
-    public const FORMAT = '#%02x%02x%02x';
+    public const string FORMAT = '#%02x%02x%02x';
 
     public function __construct(
-        private readonly string $color,
+        private string $color,
     ) {}
 
     /**

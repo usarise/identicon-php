@@ -10,10 +10,10 @@ use Usarise\Identicon\Response;
 /**
  * @api
  */
-final class Draw implements DrawInterface {
+final readonly class Draw implements DrawInterface {
     public function __construct(
-        private readonly Svg $svg,
-        private readonly int $pixelSize,
+        private Svg $svg,
+        private int $pixelSize,
     ) {}
 
     public function pixel(int $x, int $y): void {

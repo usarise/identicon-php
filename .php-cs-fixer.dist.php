@@ -26,8 +26,8 @@ return
         ->setCacheFile(__DIR__ . '/var/cache/.php-cs-fixer.dist.cache')
         ->setRiskyAllowed(true)
         ->setRules([
-            '@PHP8x0Migration:risky' => true,
-            '@PHP8x1Migration' => true,
+            '@PHP8x3Migration' => true,
+            '@PHP8x3Migration:risky' => true,
             '@PhpCsFixer' => true,
             '@PhpCsFixer:risky' => true,
             '@PHPUnit10x0Migration:risky' => true,

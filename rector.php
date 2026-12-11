@@ -24,6 +24,6 @@ return RectorConfig::configure()
     ->withAttributesSets(
         phpunit: true,
     )
-    ->withPhpSets()
+    ->withPhpSets(php83: true)
     ->withRootFiles()
 ;

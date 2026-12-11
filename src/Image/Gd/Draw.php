@@ -10,11 +10,11 @@ use Usarise\Identicon\Response;
 /**
  * @api
  */
-final class Draw implements DrawInterface {
+final readonly class Draw implements DrawInterface {
     public function __construct(
-        private readonly \GdImage $image,
-        private readonly int $foreground,
-        private readonly int $bottomRight,
+        private \GdImage $image,
+        private int $foreground,
+        private int $bottomRight,
     ) {}
 
     public function pixel(int $x, int $y): void {

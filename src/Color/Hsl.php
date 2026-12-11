@@ -9,11 +9,11 @@ namespace Usarise\Identicon\Color;
  *
  * @internal
  */
-final class Hsl {
+final readonly class Hsl {
     public function __construct(
-        private readonly float $hue,
-        private readonly float $sat,
-        private readonly float $lum,
+        private float $hue,
+        private float $sat,
+        private float $lum,
     ) {}
 
     /**

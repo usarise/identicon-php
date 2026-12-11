@@ -9,12 +9,12 @@ use Usarise\Identicon\Exception\{InvalidArgumentException, RuntimeException};
 /**
  * @api
  */
-final class Response implements \Stringable {
+final readonly class Response implements \Stringable {
     public function __construct(
-        public readonly string $format,
-        public readonly string $mimeType,
-        public readonly string $output,
-        public readonly object|string|null $image = null,
+        public string $format,
+        public string $mimeType,
+        public string $output,
+        public object|string|null $image = null,
     ) {}
 
     public function save(string $path): void {

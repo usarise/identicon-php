@@ -12,7 +12,7 @@ use Usarise\Identicon\Image\CanvasInterface;
 /**
  * @api
  */
-final class Canvas implements CanvasInterface {
+final readonly class Canvas implements CanvasInterface {
     public function __construct(?string $libvipsPath = null) {
         if (!class_exists(Image::class)) {
             throw new RuntimeException(
