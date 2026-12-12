@@ -26,12 +26,12 @@ final readonly class Identicon {
         $background = Color::parse($background);
         $foreground = Color::parse($foreground);
 
-        $binary = new Binary(
+        $matrix = new Matrix(
             $this->resolution,
         );
 
-        $bytes = $binary->bytes($string);
-        $pixels = $binary->pixels($bytes);
+        $bytes = $matrix->bytes($string);
+        $pixels = $matrix->pixels($bytes);
 
         $size = $this->size;
         $resolutionValue = $this->resolution->value;

@@ -7,7 +7,7 @@ namespace Usarise\Identicon;
 /**
  * @internal
  */
-final readonly class Binary {
+final readonly class Matrix {
     public function __construct(
         private Resolution $resolution,
     ) {}
