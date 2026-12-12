@@ -196,7 +196,7 @@ final class ColorTest extends TestCase {
             (new Binary(
                 Resolution::Medium,
             ))
-            ->getBytes('test'),
+            ->bytes('test'),
         );
 
         $this->assertSame(

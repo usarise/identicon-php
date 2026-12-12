@@ -30,8 +30,8 @@ final readonly class Identicon {
             $this->resolution,
         );
 
-        $bytes = $binary->getBytes($string);
-        $pixels = $binary->getPixels($bytes);
+        $bytes = $binary->bytes($string);
+        $pixels = $binary->pixels($bytes);
 
         $size = $this->size;
         $resolutionValue = $this->resolution->value;
@@ -89,13 +89,11 @@ final readonly class Identicon {
         }
 
         if (($size % $resolutionValue) !== 0) {
-            $binary = new Binary($this->resolution);
-
             throw new InvalidArgumentException(
                 \sprintf(
                     'Size must be a multiple of %d. The closest acceptable size %d',
                     $resolutionValue,
-                    $binary->getMultipleSize($size),
+                    (intdiv($size, $resolutionValue) + 1) * $resolutionValue,
                 ),
             );
         }

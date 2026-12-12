@@ -15,7 +15,7 @@ final readonly class Binary {
     /**
      * @return list<int>
      */
-    public function getBytes(string $str): array {
+    public function bytes(string $str): array {
         $bytes = [];
 
         $hash = hash(
@@ -34,7 +34,7 @@ final readonly class Binary {
     /**
      * @param list<int> $bytes
      */
-    public function getBinStr(array $bytes): string {
+    public function halfBitMask(array $bytes): string {
         $resolution = $this->resolution->value;
 
         $bin = '';
@@ -53,17 +53,17 @@ final readonly class Binary {
      * @param list<int> $bytes
      * @return list<list<0|1>>
      */
-    public function getPixels(array $bytes): array {
+    public function pixels(array $bytes): array {
         $resolution = $this->resolution->value;
 
-        $binaryList = str_split(
-            $this->getBinStr($bytes),
+        $halfBitMask = str_split(
+            $this->halfBitMask($bytes),
         );
 
         $matrix = [];
         $level = 0;
 
-        foreach ($binaryList as $key => $value) {
+        foreach ($halfBitMask as $key => $value) {
             $levelEnd = ($key + 1) % $resolution === 0;
 
             $matrix[$level][] = match (true) {
@@ -86,15 +86,5 @@ final readonly class Binary {
             ...$matrix,
             ...array_reverse($matrix),
         ];
-    }
-
-    public function getMultipleSize(int $size): int {
-        $resolution = $this->resolution->value;
-
-        if (($size % $resolution) !== 0) {
-            return (intdiv($size, $resolution) + 1) * $resolution;
-        }
-
-        return $size;
     }
 }

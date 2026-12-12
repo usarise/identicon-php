@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Usarise\IdenticonTests;
 
-use Usarise\Identicon\{Binary, Identicon, Resolution};
 use Usarise\Identicon\Exception\InvalidArgumentException;
+use Usarise\Identicon\{Identicon, Resolution};
 use Usarise\IdenticonTests\Image\Custom\Canvas as CustomCanvas;
 
 final class IdenticonTest extends IdenticonTestCase {
@@ -39,23 +39,25 @@ final class IdenticonTest extends IdenticonTestCase {
         );
     }
 
-    public function testBadSizeMultipleOf(): void {
-        $binary = new Binary(
-            Resolution::Medium,
-        );
-
+    public function testBadSizeMultipleOfMedium(): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \sprintf(
-                'Size must be a multiple of %d. The closest acceptable size %d',
-                Resolution::Medium->value,
-                $binary->getMultipleSize(126),
-            ),
-        );
+        $this->expectExceptionMessage('Size must be a multiple of 12. The closest acceptable size 132');
 
         new Identicon(
             canvas: new CustomCanvas(),
             size: 126,
+            allowAnyEvenSize: false,
+        );
+    }
+
+    public function testBadSizeMultipleOfLarge(): void {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Size must be a multiple of 14. The closest acceptable size 126');
+
+        new Identicon(
+            canvas: new CustomCanvas(),
+            size: 120,
+            resolution: Resolution::Large,
             allowAnyEvenSize: false,
         );
     }
@@ -149,25 +151,13 @@ final class IdenticonTest extends IdenticonTestCase {
     }
 
     public function testBadSizeResolution(): void {
-        $resolution = Resolution::Tiny;
-
-        $binary = new Binary(
-            $resolution,
-        );
-
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            \sprintf(
-                'Size must be a multiple of %d. The closest acceptable size %d',
-                $resolution->value,
-                $binary->getMultipleSize(self::IMAGE_SIZE),
-            ),
-        );
+        $this->expectExceptionMessage('Size must be a multiple of 8. The closest acceptable size 424');
 
         new Identicon(
             canvas: new CustomCanvas(),
             size: self::IMAGE_SIZE,
-            resolution: $resolution,
+            resolution: Resolution::Tiny,
             allowAnyEvenSize: false,
         );
     }
