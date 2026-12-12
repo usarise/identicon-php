@@ -37,13 +37,13 @@ final readonly class Matrix {
     public function halfBitMask(array $bytes): string {
         $resolution = $this->resolution->value;
 
-        $bin = '';
+        $bits = '';
         foreach ($bytes as $byte) {
-            $bin .= \sprintf('%08b', $byte);
+            $bits .= \sprintf('%08b', $byte);
         }
 
         return substr(
-            string: $bin,
+            string: $bits,
             offset: 0,
             length: ($resolution * $resolution) >> 1,
         );
