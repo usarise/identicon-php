@@ -6,14 +6,11 @@ namespace Usarise\IdenticonTests\Image;
 
 use Jcupitt\Vips;
 use PHPUnit\Framework\TestCase;
-use Usarise\Identicon\{Identicon, Resolution};
+use Usarise\Identicon\{Identicon, Resolution, Response};
 use Usarise\Identicon\Image\Vips\Canvas as VipsCanvas;
 
 final class VipsCanvasTest extends TestCase {
-    /**
-     * @var int
-     */
-    private const IMAGE_SIZE = 120;
+    private const int IMAGE_SIZE = 120;
 
     private ?string $libvipsPath = null;
 
@@ -45,14 +42,15 @@ final class VipsCanvasTest extends TestCase {
     }
 
     public function testGenerate(): void {
-        $finfo = new \finfo(FILEINFO_MIME);
-
         $identicon = new Identicon(
             new VipsCanvas($this->libvipsPath),
             self::IMAGE_SIZE,
         );
 
         $generate = $identicon->generate('test');
+
+        $finfo = new \finfo(FILEINFO_MIME);
+        $buffer = $generate->output;
 
         $this->assertSame(
             'png',
@@ -67,7 +65,7 @@ final class VipsCanvasTest extends TestCase {
         $this->assertSame(
             'image/png; charset=binary',
             $finfo->buffer(
-                $generate->output,
+                $buffer,
             ),
         );
 
@@ -84,15 +82,76 @@ final class VipsCanvasTest extends TestCase {
         );
     }
 
+    public function testWriteToBufferOptions(): void {
+        $identicon = new Identicon(
+            new VipsCanvas($this->libvipsPath),
+            self::IMAGE_SIZE,
+        );
+
+        $buffer = $identicon->generate('test')->output;
+
+        $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $buffer);
+        $this->assertSame('IHDR', substr($buffer, 12, 4));
+
+        $colorType = \ord($buffer[25]);
+        $this->assertSame(3, $colorType, 'Expected indexed PNG with palette (Color Type = 3)');
+        $this->assertStringContainsString('PLTE', $buffer, 'PLTE palette chunk is missing in PNG');
+
+        $idatPos = strpos($buffer, 'IDAT');
+        $this->assertNotFalse($idatPos, 'IDAT chunk not found');
+
+        $flgByte = \ord($buffer[$idatPos + 5]);
+        $flevel = ($flgByte >> 6) & 0x03;
+        $this->assertSame(3, $flevel, 'Expected maximum zlib compression level (FLEVEL = 3, compression = 9)');
+
+        $compressedData = '';
+        $offset = 8;
+        $length = \strlen($buffer);
+        while ($offset < $length) {
+            $unpacked = unpack('N', substr($buffer, $offset, 4));
+            if ($unpacked === false || !isset($unpacked[1]) || !\is_int($unpacked[1])) {
+                break;
+            }
+            $chunkLen = $unpacked[1];
+
+            $chunkType = substr($buffer, $offset + 4, 4);
+            if ($chunkType === 'IDAT') {
+                $compressedData .= substr($buffer, $offset + 8, $chunkLen);
+            }
+            $offset += 12 + $chunkLen; // 4 (len) + 4 (type) + data + 4 (crc)
+        }
+
+        $rawScanlines = zlib_decode($compressedData);
+        $this->assertNotFalse($rawScanlines);
+        $this->assertSame(0, \ord($rawScanlines[0]), 'Expected NONE filter (code 0)');
+
+        $savedImage = Vips\Image::newFromBuffer($buffer);
+        /** @var list<string> $fields */
+        $fields = $savedImage->getFields();
+        $allowedFields = [
+            'width', 'height', 'bands', 'format', 'coding',
+            'interpretation', 'xres', 'yres', 'xoffset', 'yoffset',
+            'vips-loader', 'filename',
+            'palette', 'bits-per-sample',
+        ];
+        $this->assertSame(
+            [],
+            array_diff(
+                $fields,
+                $allowedFields,
+            ),
+        );
+    }
+
     public function testImageDefault(): void {
         $identicon = new Identicon(
             new VipsCanvas($this->libvipsPath),
             self::IMAGE_SIZE,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/default/test.vips.png',
-            (string) $identicon->generate('test'),
+            $identicon->generate('test'),
         );
     }
 
@@ -103,9 +162,9 @@ final class VipsCanvasTest extends TestCase {
             sizeDividedResolution: true,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/sizeDividedResolution/test.vips.png',
-            (string) $identicon->generate('test'),
+            $identicon->generate('test'),
         );
     }
 
@@ -115,9 +174,9 @@ final class VipsCanvasTest extends TestCase {
             self::IMAGE_SIZE,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/color/test.background.vips.png',
-            (string) $identicon->generate(
+            $identicon->generate(
                 'test',
                 '#f2f1f2',
             ),
@@ -130,9 +189,9 @@ final class VipsCanvasTest extends TestCase {
             self::IMAGE_SIZE,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/color/test.foreground.vips.png',
-            (string) $identicon->generate(
+            $identicon->generate(
                 'test',
                 null,
                 '#84c7b5',
@@ -146,9 +205,9 @@ final class VipsCanvasTest extends TestCase {
             self::IMAGE_SIZE,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/color/test.background.foreground.vips.png',
-            (string) $identicon->generate(
+            $identicon->generate(
                 'test',
                 '#f2f1f2',
                 '#84c7b5',
@@ -163,9 +222,9 @@ final class VipsCanvasTest extends TestCase {
             resolution: Resolution::Tiny,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/resolution/r.tiny.vips.png',
-            (string) $identicon->generate('r'),
+            $identicon->generate('r'),
         );
     }
 
@@ -176,9 +235,9 @@ final class VipsCanvasTest extends TestCase {
             resolution: Resolution::Small,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/resolution/r.small.vips.png',
-            (string) $identicon->generate('r'),
+            $identicon->generate('r'),
         );
     }
 
@@ -189,9 +248,9 @@ final class VipsCanvasTest extends TestCase {
             resolution: Resolution::Medium,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/resolution/r.medium.vips.png',
-            (string) $identicon->generate('r'),
+            $identicon->generate('r'),
         );
     }
 
@@ -202,9 +261,9 @@ final class VipsCanvasTest extends TestCase {
             resolution: Resolution::Large,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/resolution/r.large.vips.png',
-            (string) $identicon->generate('r'),
+            $identicon->generate('r'),
         );
     }
 
@@ -215,9 +274,39 @@ final class VipsCanvasTest extends TestCase {
             resolution: Resolution::Huge,
         );
 
-        $this->assertStringEqualsFile(
+        $this->assertImageEqualsFile(
             __DIR__ . '/fixtures/resolution/r.huge.vips.png',
-            (string) $identicon->generate('r'),
+            $identicon->generate('r'),
+        );
+    }
+
+    private function assertImageEqualsFile(string $expectedFilePath, Response $response): void {
+        $this->assertFileExists($expectedFilePath);
+        $expectedImage = Vips\Image::newFromFile($expectedFilePath);
+
+        $image = $response->image;
+        $this->assertInstanceOf(Vips\Image::class, $image);
+
+        $this->assertSame(
+            $expectedImage->width,
+            $image->width,
+        );
+        $this->assertSame(
+            $expectedImage->height,
+            $image->height,
+        );
+        $this->assertSame(
+            $expectedImage->bands,
+            $image->bands,
+        );
+        $this->assertSame(
+            $expectedImage->format,
+            $image->format,
+        );
+
+        $this->assertSame(
+            hash('xxh3', $expectedImage->writeToMemory()),
+            hash('xxh3', $image->writeToMemory()),
         );
     }
 }
