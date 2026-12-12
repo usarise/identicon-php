@@ -107,7 +107,7 @@ $identicon = new Identicon(
     image: new SvgCanvas(), // implementation Usarise\Identicon\Image\CanvasInterface
     size: 420, // 420x420 pixels
     resolution: Resolution::Medium, // Resolution 10x10 (Default)
-    sizeDividedResolution: false, // size must be a multiple of the resolution (Default)
+    allowAnyEvenSize: false, // size must be a multiple of the resolution (Default)
 );
 ```
 ### Image Canvas
@@ -142,7 +142,7 @@ new SvgCanvas()
 ### Size
 Output image height and width
 
-If `sizeDividedResolution: false` (Default): must be a positive multiple of the resolution
+If `allowAnyEvenSize: false` (Default): must be a positive multiple of the resolution
 
 **Example**: 120 for resolution `Resolution::Medium`
 and
@@ -197,18 +197,18 @@ $identicon = new Identicon(
     resolution: Resolution::Huge,
 );
 ```
-### Size divided resolution
-Allows you to use divided resolution size, adjusting the drawing to it
+### Allow any even size
+Allows you to use any even size, adjusting the drawing to it
 
 **Example**: size `126` for resolution `Resolution::Medium`
 
-![sizeDividedResolution](https://github.com/usarise/identicon-php/blob/main/tests/Image/fixtures/sizeDividedResolution/test.imagick.png?raw=true)
+![allowAnyEvenSize](https://github.com/usarise/identicon-php/blob/main/tests/Image/fixtures/allowAnyEvenSize/test.imagick.png?raw=true)
 ```php
 $identicon = new Identicon(
     canvas: new SvgCanvas(),
     size: 126,
     resolution: Resolution::Medium,
-    sizeDividedResolution: true,
+    allowAnyEvenSize: true,
 );
 ```
 ### Generate

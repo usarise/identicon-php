@@ -75,15 +75,15 @@ final class SvgCanvasTest extends TestCase {
         );
     }
 
-    public function testImageSizeDividedResolution(): void {
+    public function testImageAllowAnyEvenSize(): void {
         $identicon = new Identicon(
             canvas: new SvgCanvas(),
             size: 126,
-            sizeDividedResolution: true,
+            allowAnyEvenSize: true,
         );
 
         $this->assertStringEqualsFile(
-            __DIR__ . '/fixtures/sizeDividedResolution/test.svg',
+            __DIR__ . '/fixtures/allowAnyEvenSize/test.svg',
             (string) $identicon->generate('test'),
         );
     }

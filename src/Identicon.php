@@ -16,12 +16,9 @@ final readonly class Identicon {
         public CanvasInterface $canvas,
         public int $size,
         public Resolution $resolution = Resolution::Medium,
-        public bool $sizeDividedResolution = false,
+        public bool $allowAnyEvenSize = false,
     ) {
-        $this->validateSize(
-            $size,
-            $sizeDividedResolution,
-        );
+        $this->validateSize($size);
     }
 
     #[\NoDiscard]
@@ -40,7 +37,7 @@ final readonly class Identicon {
         $resolutionValue = $this->resolution->value;
 
         $pixelSize = intdiv($size, $resolutionValue);
-        $offset = $this->sizeDividedResolution ? (($size % $resolutionValue) >> 1) : 0;
+        $offset = $this->allowAnyEvenSize ? (($size % $resolutionValue) >> 1) : 0;
 
         $draw = $this->canvas->draw(
             $size,
@@ -63,7 +60,7 @@ final readonly class Identicon {
         return $draw->response();
     }
 
-    private function validateSize(int $size, bool $sizeDividedResolution): void {
+    private function validateSize(int $size): void {
         $resolutionValue = $this->resolution->value;
 
         if ($size < $resolutionValue) {
@@ -76,15 +73,14 @@ final readonly class Identicon {
             );
         }
 
-        if (!$sizeDividedResolution) {
-            if (($size % $resolutionValue) !== 0) {
-                $binary = new Binary($this->resolution);
-
+        if ($this->allowAnyEvenSize) {
+            if (($size % 2) !== 0) {
                 throw new InvalidArgumentException(
                     \sprintf(
-                        'Size must be a multiple of %d. The closest acceptable size %d',
+                        'Size %d cannot be symmetrically divided for resolution %d. The closest acceptable size is %d',
+                        $size,
                         $resolutionValue,
-                        $binary->getMultipleSize($size),
+                        $size + 1,
                     ),
                 );
             }
@@ -92,13 +88,14 @@ final readonly class Identicon {
             return;
         }
 
-        if ((($size % $resolutionValue) % 2) !== 0) {
+        if (($size % $resolutionValue) !== 0) {
+            $binary = new Binary($this->resolution);
+
             throw new InvalidArgumentException(
                 \sprintf(
-                    'Size %d cannot be symmetrically divided for resolution %d. The closest acceptable size is %d',
-                    $size,
+                    'Size must be a multiple of %d. The closest acceptable size %d',
                     $resolutionValue,
-                    $size + 1,
+                    $binary->getMultipleSize($size),
                 ),
             );
         }

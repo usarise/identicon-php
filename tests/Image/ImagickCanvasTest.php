@@ -84,15 +84,15 @@ final class ImagickCanvasTest extends TestCase {
         );
     }
 
-    public function testImageSizeDividedResolution(): void {
+    public function testImageAllowAnyEvenSize(): void {
         $identicon = new Identicon(
             canvas: new ImagickCanvas(),
             size: 126,
-            sizeDividedResolution: true,
+            allowAnyEvenSize: true,
         );
 
         $this->assertStringEqualsFile(
-            __DIR__ . '/fixtures/sizeDividedResolution/test.imagick.png',
+            __DIR__ . '/fixtures/allowAnyEvenSize/test.imagick.png',
             (string) $identicon->generate('test'),
         );
     }
