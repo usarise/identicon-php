@@ -93,32 +93,10 @@ jobs:
       - name: Install libvips
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libvips
-      - name: Cache zlib-ng
-        id: cache-zlib-ng
-        uses: actions/cache@v6
-        with:
-          path: /opt/zlib-ng
-          key: zlib-ng-2.3.3-ubuntu-26.04-${{ runner.arch }}
-      - name: Build zlib-ng (compat mode)
-        if: steps.cache-zlib-ng.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get install -y --no-install-recommends cmake ninja-build build-essential
-          git clone --depth 1 --branch 2.3.3 https://github.com/zlib-ng/zlib-ng.git /tmp/zlib-ng
-          cmake -S /tmp/zlib-ng -B /tmp/zlib-ng/build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/opt/zlib-ng \
-            -DZLIB_COMPAT=ON \
-            -DZLIB_ENABLE_TESTS=OFF
-          cmake --build /tmp/zlib-ng/build
-          sudo cmake --install /tmp/zlib-ng/build
+          sudo apt-get install --no-install-recommends libvips
       - uses: ramsey/composer-install@v4
         with:
           composer-options: --prefer-dist --optimize-autoloader --ansi
-      - name: Enable zlib-ng for tests
-        run: |
-          LIBZ_PATH=$(find /opt/zlib-ng/lib* -name "libz.so.1*" | head -n 1)
-          echo "LD_PRELOAD=$LIBZ_PATH" >> $GITHUB_ENV
       - run: composer test
         env:
           VIPS_LIB_PATH: "1"
