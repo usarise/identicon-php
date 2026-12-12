@@ -104,7 +104,7 @@ jobs:
         if: steps.cache-zlib-ng.outputs.cache-hit != 'true'
         run: |
           sudo apt-get install -y --no-install-recommends cmake ninja-build build-essential
-          git clone --depth 1 --branch 2.3.3 https://github.com /tmp/zlib-ng
+          git clone --depth 1 --branch 2.3.3 https://github.com/zlib-ng/zlib-ng.git /tmp/zlib-ng
           cmake -S /tmp/zlib-ng -B /tmp/zlib-ng/build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=/opt/zlib-ng \
