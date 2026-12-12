@@ -50,8 +50,9 @@ final class Draw implements DrawInterface {
             '.png',
             [
                 'compression' => 9,
-                'filter'      => ForeignPngFilter::PAETH,
+                'filter' => ForeignPngFilter::NONE,
                 'strip' => true,
+                'palette' => true,
             ],
         );
     }
