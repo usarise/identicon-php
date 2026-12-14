@@ -7,4 +7,4 @@ namespace Usarise\Identicon\Exception;
 /**
  * @api
  */
-final class InvalidArgumentException extends \InvalidArgumentException {}
+final class InvalidArgumentException extends \InvalidArgumentException implements IdenticonExceptionInterface {}
